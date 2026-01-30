@@ -7,7 +7,7 @@ const MONGODB_NAME = getEnv('MONGODB_DB_NAME', 'test');
 let client: MongoClient | null = null;
 let database: Db | null = null;
 
-export const connectDatabase = async (): Promise<Db> => {
+export async function connectDatabase(): Promise<Db> {
     if (database) {
         console.log("Database already connected");
         return database;
@@ -31,7 +31,7 @@ export const connectDatabase = async (): Promise<Db> => {
       }
 }
 
-export const disconnectDatabase = async (): Promise<void> => {
+export async function disconnectDatabase(): Promise<void> {
     if (!database) {
         console.log("Database not connected");
         return;
@@ -48,7 +48,7 @@ export const disconnectDatabase = async (): Promise<void> => {
     console.log("MongoDB disconnected");
 }
 
-const setupConnectionEventHandlers = (): void => {
+function setupConnectionEventHandlers(): void {
     // Process-level event handlers
     process.on('SIGINT', async () => {
         console.log('Process interrupted, closing MongoDB connection...');
@@ -103,7 +103,7 @@ const setupConnectionEventHandlers = (): void => {
 
 }
 
-export const getDatabase=async(): Promise<Db> => {
+export async function getDatabase(): Promise<Db> {
     if (!database) {
         database = await connectDatabase();
     }
