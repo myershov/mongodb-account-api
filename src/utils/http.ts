@@ -9,6 +9,10 @@ type RouterStack = {
   }>;
 };
 
+/**
+ * @name routerOptions
+ * @description Sets up an OPTIONS handler for a route that returns allowed HTTP methods
+ */
 export function routerOptions(router: Router, path: string): void {
   const methods: string[] = [];
   const stack = (router as unknown as RouterStack).stack;

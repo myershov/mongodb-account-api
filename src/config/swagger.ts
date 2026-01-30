@@ -135,6 +135,10 @@ const options: swaggerJsdoc.Options = {
 
 export const swaggerSpec = swaggerJsdoc(options);
 
+/**
+ * @name setupSwagger
+ * @description Configures and mounts Swagger UI documentation at /api-docs endpoint
+ */
 export function setupSwagger(app: Express): void {
   app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 }

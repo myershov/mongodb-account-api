@@ -8,6 +8,10 @@ import { initializeMiddleware } from '@middleware';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+/**
+ * @name startServer
+ * @description Initializes the Express server by setting up middleware, connecting to the database, and registering routes
+ */
 async function startServer() {
   try {
     initializeMiddleware(app);

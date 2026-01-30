@@ -10,6 +10,10 @@ const patchAccountPayloadSchema = createOrUpdateAccountPayloadSchema
     message: 'At least one field (name or scope) must be provided',
   });
 
+/**
+ * @name validateCreateAccountBody
+ * @description Express middleware that validates the request body for account creation
+ */
 export function validateCreateAccountBody(
   req: Request,
   res: Response,
@@ -25,6 +29,10 @@ export function validateCreateAccountBody(
   next();
 }
 
+/**
+ * @name validateReplaceAccountBody
+ * @description Express middleware that validates the request body for account replacement
+ */
 export function validateReplaceAccountBody(
   req: Request,
   res: Response,
@@ -40,6 +48,10 @@ export function validateReplaceAccountBody(
   next();
 }
 
+/**
+ * @name validatePatchAccountBody
+ * @description Express middleware that validates the request body for partial account updates
+ */
 export function validatePatchAccountBody(
   req: Request,
   res: Response,

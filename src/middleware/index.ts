@@ -4,6 +4,10 @@ import cors from 'cors';
 import morgan from 'morgan';
 import { getEnvRequired } from '@utils/env';
 
+/**
+ * @name initializeMiddleware
+ * @description Initializes and configures all Express middleware including security, CORS, logging, and body parsing
+ */
 export function initializeMiddleware(app: Express): void {
   app.use(helmet());
 

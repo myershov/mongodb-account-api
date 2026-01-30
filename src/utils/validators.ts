@@ -5,6 +5,10 @@ type ObjectIdValidationResult =
   | { success: true; data: ObjectId }
   | { success: false; error: string };
 
+/**
+ * @name validateObjectId
+ * @description Validates a string as a valid MongoDB ObjectId
+ */
 export function validateObjectId(
   value: string,
   label = 'ID'
@@ -20,6 +24,10 @@ export function validateObjectId(
   return { success: true, data: new ObjectId(value) };
 }
 
+/**
+ * @name validateObjectIdParam
+ * @description Express middleware factory that validates a route parameter as a MongoDB ObjectId
+ */
 export function validateObjectIdParam(
   paramName: string,
   label = `${paramName} ID`
