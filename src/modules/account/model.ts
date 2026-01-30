@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { documentModelSchema } from './document';
+import { documentModelSchema } from '../document/model';
 import { ObjectId } from 'mongodb';
 
 export const accountScopeEnum = z.enum(['account', 'prospect', 'child']);
