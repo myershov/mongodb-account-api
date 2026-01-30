@@ -1,26 +1,56 @@
-import { ObjectId } from 'mongodb';
+import { NextFunction, Request, Response } from 'express';
 import { createOrUpdateAccountPayloadSchema } from './model';
 
-export function validateAccountId(
-  id: string
-): { success: true; data: ObjectId } | { success: false; error: string } {
-  if (!ObjectId.isValid(id)) {
-    return { success: false, error: 'Invalid account ID' };
-  }
-
-  return { success: true, data: new ObjectId(id) };
-}
-
-export function validateCreateOrUpdateAccount(body: unknown) {
-  return createOrUpdateAccountPayloadSchema.safeParse(body);
-}
-
+const createAccountPayloadSchema = createOrUpdateAccountPayloadSchema.strict();
+const replaceAccountPayloadSchema = createOrUpdateAccountPayloadSchema.strict();
 const patchAccountPayloadSchema = createOrUpdateAccountPayloadSchema
   .partial()
+  .strict()
   .refine((data) => data.name !== undefined || data.scope !== undefined, {
     message: 'At least one field (name or scope) must be provided',
   });
 
-export function validatePatchAccount(body: unknown) {
-  return patchAccountPayloadSchema.safeParse(body);
+export function validateCreateAccountBody(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const result = createAccountPayloadSchema.safeParse(req.body);
+  if (!result.success) {
+    res.status(400).json(result.error.issues);
+    return;
+  }
+
+  req.body = result.data;
+  next();
+}
+
+export function validateReplaceAccountBody(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const result = replaceAccountPayloadSchema.safeParse(req.body);
+  if (!result.success) {
+    res.status(400).json(result.error.issues);
+    return;
+  }
+
+  req.body = result.data;
+  next();
+}
+
+export function validatePatchAccountBody(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): void {
+  const result = patchAccountPayloadSchema.safeParse(req.body);
+  if (!result.success) {
+    res.status(400).json(result.error.issues);
+    return;
+  }
+
+  req.body = result.data;
+  next();
 }

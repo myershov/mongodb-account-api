@@ -1,14 +1,14 @@
 import { Request, Response } from 'express';
 import { getDatabase } from '../../database';
-import {
-  validateAccountId,
-  validateCreateOrUpdateAccount,
-  validatePatchAccount,
-} from './validators';
+import { ObjectId } from 'mongodb';
+import { CreateOrUpdateAccountPayload } from './model';
 
 const COLLECTION_NAME = 'accounts';
 
-export async function listAccounts(req: Request, res: Response): Promise<void> {
+export async function listAccounts(
+  req: Request,
+  res: Response
+): Promise<void> {
   try {
     const db = await getDatabase();
     const accounts = await db.collection(COLLECTION_NAME).find({}).toArray();
@@ -19,14 +19,12 @@ export async function listAccounts(req: Request, res: Response): Promise<void> {
   }
 }
 
-export async function getAccount(req: Request, res: Response): Promise<void> {
+export async function getAccount(
+  req: Request,
+  res: Response
+): Promise<void> {
   try {
-    const idResult = validateAccountId(req.params.id);
-    if (!idResult.success) {
-      res.status(400).json({ error: idResult.error });
-      return;
-    }
-    const id = idResult.data;
+    const id = new ObjectId(req.params.id);
 
     const db = await getDatabase();
     const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
@@ -48,22 +46,16 @@ export async function createAccount(
   res: Response
 ): Promise<void> {
   try {
-    const parsed = validateCreateOrUpdateAccount(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: 'Invalid request body',
-        details: parsed.error.issues,
-      });
-      return;
-    }
+    const payload = req.body as CreateOrUpdateAccountPayload;
 
     const db = await getDatabase();
-    const payload = {
-      ...parsed.data,
+    const document = {
+      ...payload,
       createdAt: new Date(),
+      updatedAt: new Date(),
     };
 
-    const result = await db.collection(COLLECTION_NAME).insertOne(payload);
+    const result = await db.collection(COLLECTION_NAME).insertOne(document);
     const account = await db
       .collection(COLLECTION_NAME)
       .findOne({ _id: result.insertedId });
@@ -80,21 +72,9 @@ export async function replaceAccount(
   res: Response
 ): Promise<void> {
   try {
-    const idResult = validateAccountId(req.params.id);
-    if (!idResult.success) {
-      res.status(400).json({ error: idResult.error });
-      return;
-    }
-    const id = idResult.data;
+    const id = new ObjectId(req.params.id);
 
-    const parsed = validateCreateOrUpdateAccount(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: 'Invalid request body',
-        details: parsed.error.issues,
-      });
-      return;
-    }
+    const payload = req.body as CreateOrUpdateAccountPayload;
 
     const db = await getDatabase();
     const existing = await db.collection(COLLECTION_NAME).findOne({ _id: id });
@@ -104,7 +84,7 @@ export async function replaceAccount(
     }
 
     const replacement = {
-      ...parsed.data,
+      ...payload,
       createdAt: existing.createdAt,
       updatedAt: new Date(),
     };
@@ -124,21 +104,9 @@ export async function updateAccount(
   res: Response
 ): Promise<void> {
   try {
-    const idResult = validateAccountId(req.params.id);
-    if (!idResult.success) {
-      res.status(400).json({ error: idResult.error });
-      return;
-    }
-    const id = idResult.data;
+    const id = new ObjectId(req.params.id);
 
-    const parsed = validatePatchAccount(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        error: 'Invalid request body',
-        details: parsed.error.issues,
-      });
-      return;
-    }
+    const patch = req.body as Partial<CreateOrUpdateAccountPayload>;
 
     const db = await getDatabase();
     const existing = await db.collection(COLLECTION_NAME).findOne({ _id: id });
@@ -149,7 +117,7 @@ export async function updateAccount(
 
     await db.collection(COLLECTION_NAME).updateOne(
       { _id: id },
-      { $set: { ...parsed.data, updatedAt: new Date() } }
+      { $set: { ...patch, updatedAt: new Date() } }
     );
 
     const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
@@ -165,12 +133,7 @@ export async function deleteAccount(
   res: Response
 ): Promise<void> {
   try {
-    const idResult = validateAccountId(req.params.id);
-    if (!idResult.success) {
-      res.status(400).json({ error: idResult.error });
-      return;
-    }
-    const id = idResult.data;
+    const id = new ObjectId(req.params.id);
 
     const db = await getDatabase();
     const result = await db.collection(COLLECTION_NAME).deleteOne({ _id: id });
