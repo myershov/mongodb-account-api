@@ -99,7 +99,29 @@ Retrieves all accounts from the database.
 
 ---
 
-#### 2. Get Account by ID
+#### 2. Get Account Statistics
+**GET** `/accounts/stats`
+
+Retrieves the count of accounts grouped by scope.
+
+**Response:**
+- **200 OK**: Returns an object with counts for each scope
+```json
+{
+  "account": 10,
+  "prospect": 5,
+  "child": 3
+}
+```
+
+**Example:**
+```bash
+GET /accounts/stats
+```
+
+---
+
+#### 3. Get Account by ID
 **GET** `/accounts/:id`
 
 Retrieves a specific account by its MongoDB ObjectId.
@@ -119,7 +141,7 @@ GET /accounts/507f1f77bcf86cd799439011
 
 ---
 
-#### 3. Create Account
+#### 4. Create Account
 **POST** `/accounts`
 
 Creates a new account. The `createdAt` timestamp is automatically set, and `updatedAt` is not set (will be added on first update).
@@ -154,7 +176,7 @@ Creates a new account. The `createdAt` timestamp is automatically set, and `upda
 
 ---
 
-#### 4. Replace Account (PUT)
+#### 5. Replace Account (PUT)
 **PUT** `/accounts/:id`
 
 Completely replaces an existing account with new data. Preserves the original `createdAt` timestamp and sets `updatedAt` to the current time.
@@ -183,7 +205,7 @@ Completely replaces an existing account with new data. Preserves the original `c
 
 ---
 
-#### 5. Update Account (PATCH)
+#### 6. Update Account (PATCH)
 **PATCH** `/accounts/:id`
 
 Partially updates an existing account. Only provided fields are updated. Preserves `createdAt` and sets `updatedAt` to the current time.
@@ -224,7 +246,7 @@ or both fields:
 
 ---
 
-#### 6. Delete Account
+#### 7. Delete Account
 **DELETE** `/accounts/:id`
 
 Deletes an account from the database.

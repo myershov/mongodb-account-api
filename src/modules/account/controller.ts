@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { getCollection } from '@database';
 import { ObjectId } from 'mongodb';
-import { CreateOrUpdateAccountPayload } from './model';
+import { CreateOrUpdateAccountPayload, accountScopeEnum } from './model';
 
 const COLLECTION_NAME = 'accounts';
 
@@ -96,8 +96,8 @@ export async function replaceAccount(
       updatedAt: new Date(),
     };
 
-    await collection.replaceOne({ _id: id }, replacement);
-    const account = await collection.findOne({ _id: id });
+    collection.replaceOne({ _id: id }, replacement);
+    const account = collection.findOne({ _id: id });
 
     res.json(account);
   } catch (error) {
@@ -162,5 +162,49 @@ export async function deleteAccount(
   } catch (error) {
     console.error('Error deleting account:', error);
     res.status(500).json({ error: 'Failed to delete account' });
+  }
+}
+
+/**
+ * @name getAccountStats
+ * @description Returns the count of accounts grouped by scope (account, prospect, child)
+ */
+export async function getAccountStats(
+  req: Request,
+  res: Response
+): Promise<void> {
+  try {
+    const pipeline = [
+      {
+        $group: {
+          _id: '$scope',
+          count: { $sum: 1 },
+        },
+      },
+    ];
+
+    const collection = await getCollection(COLLECTION_NAME);
+    const results = await collection.aggregate(pipeline).toArray();
+
+    const enumValues = accountScopeEnum.options;
+    const stats = enumValues.reduce(
+      (acc, scope) => {
+        acc[scope] = 0;
+        return acc;
+      },
+      {} as Record<string, number>
+    );
+
+    for (const result of results) {
+      const scope = result._id as string;
+      if (scope in stats) {
+        stats[scope] = result.count;
+      }
+    }
+
+    res.json(stats);
+  } catch (error) {
+    console.error('Error fetching account stats:', error);
+    res.status(500).json({ error: 'Failed to fetch account stats' });
   }
 }

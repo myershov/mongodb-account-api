@@ -6,6 +6,7 @@ import {
   replaceAccount,
   updateAccount,
   deleteAccount,
+  getAccountStats,
 } from './controller';
 import { routerOptions } from '@utils/http';
 import {
@@ -81,6 +82,44 @@ router.get('/', listAccounts);
  *               error: "Failed to create account"
  */
 router.post('/', validateCreate, createAccount);
+
+/**
+ * @swagger
+ * /accounts/stats:
+ *   get:
+ *     summary: Get account statistics by scope
+ *     description: Returns the count of accounts grouped by scope (account, prospect, child)
+ *     tags: [Accounts]
+ *     responses:
+ *       200:
+ *         description: Account statistics
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 account:
+ *                   type: number
+ *                   description: Count of accounts with scope 'account'
+ *                   example: 10
+ *                 prospect:
+ *                   type: number
+ *                   description: Count of accounts with scope 'prospect'
+ *                   example: 5
+ *                 child:
+ *                   type: number
+ *                   description: Count of accounts with scope 'child'
+ *                   example: 3
+ *       500:
+ *         description: Server error
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/Error'
+ *             example:
+ *               error: "Failed to fetch account stats"
+ */
+router.get('/stats', getAccountStats);
 
 /**
  * @swagger
