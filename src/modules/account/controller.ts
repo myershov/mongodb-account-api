@@ -52,7 +52,6 @@ export async function createAccount(
     const document = {
       ...payload,
       createdAt: new Date(),
-      updatedAt: new Date(),
     };
 
     const result = await db.collection(COLLECTION_NAME).insertOne(document);
