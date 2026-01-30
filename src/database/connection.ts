@@ -8,105 +8,103 @@ let client: MongoClient | null = null;
 let database: Db | null = null;
 
 export async function connectDatabase(): Promise<Db> {
-    if (database) {
-        console.log("Database already connected");
-        return database;
-    }
+  if (database) {
+    console.log('Database already connected');
+    return database;
+  }
 
-    try {
-        console.log("Attempting to connect to MongoDB...");
-        
-        client = new MongoClient(MONGODB_URI);
-        await client.connect();
-        setupConnectionEventHandlers();
-        database = client.db(MONGODB_NAME);
+  try {
+    console.log('Attempting to connect to MongoDB...');
 
-        console.log("MongoDB connected successfully");
-  
+    client = new MongoClient(MONGODB_URI);
+    await client.connect();
+    setupConnectionEventHandlers();
+    database = client.db(MONGODB_NAME);
 
-        return database;
-      } catch (error) {
-        console.error("MongoDB connection failed:", error);
-        process.exit(1);
-      }
+    console.log('MongoDB connected successfully');
+
+    return database;
+  } catch (error) {
+    console.error('MongoDB connection failed:', error);
+    process.exit(1);
+  }
 }
 
 export async function disconnectDatabase(): Promise<void> {
-    if (!database) {
-        console.log("Database not connected");
-        return;
-    }
+  if (!database) {
+    console.log('Database not connected');
+    return;
+  }
 
-    if (!client) {
-        console.log("Client not connected");
-        return;
-    }
+  if (!client) {
+    console.log('Client not connected');
+    return;
+  }
 
-    await client.close();
-    client = null;
-    database = null;
-    console.log("MongoDB disconnected");
+  await client.close();
+  client = null;
+  database = null;
+  console.log('MongoDB disconnected');
 }
 
 function setupConnectionEventHandlers(): void {
-    // Process-level event handlers
-    process.on('SIGINT', async () => {
-        console.log('Process interrupted, closing MongoDB connection...');
-        await disconnectDatabase();
-        process.exit(0);
-    });
+  // Process-level event handlers
+  process.on('SIGINT', async () => {
+    console.log('Process interrupted, closing MongoDB connection...');
+    await disconnectDatabase();
+    process.exit(0);
+  });
 
-    process.on('uncaughtException', async (err) => {
-        console.error('Uncaught Exception:', err);
-        await disconnectDatabase();
-        process.exit(1);
-    });
+  process.on('uncaughtException', async (err) => {
+    console.error('Uncaught Exception:', err);
+    await disconnectDatabase();
+    process.exit(1);
+  });
 
-    process.on('unhandledRejection', async (err) => {
-        console.error('Unhandled Rejection:', err);
-        await disconnectDatabase();
-        process.exit(1);
-    });
+  process.on('unhandledRejection', async (err) => {
+    console.error('Unhandled Rejection:', err);
+    await disconnectDatabase();
+    process.exit(1);
+  });
 
-    // Client-level event handlers
-    if (!client) return;
+  // Client-level event handlers
+  if (!client) return;
 
-    // Monitor connection pool events
-    client.on('connectionPoolCreated', () => {
-        console.log('MongoDB connection pool created');
-    });
+  // Monitor connection pool events
+  client.on('connectionPoolCreated', () => {
+    console.log('MongoDB connection pool created');
+  });
 
-    client.on('connectionCreated', () => {
-        console.log('MongoDB connection created');
-    });
+  client.on('connectionCreated', () => {
+    console.log('MongoDB connection created');
+  });
 
-    client.on('connectionReady', () => {
-        console.log('MongoDB connection ready');
-    });
+  client.on('connectionReady', () => {
+    console.log('MongoDB connection ready');
+  });
 
-    // Monitor connection errors
-    client.on('error', (err) => {
-        console.error('MongoDB connection error:', err);
-    });
+  // Monitor connection errors
+  client.on('error', (err) => {
+    console.error('MongoDB connection error:', err);
+  });
 
-    // Monitor connection pool closure
-    client.on('connectionPoolClosed', () => {
-        console.log('MongoDB connection pool closed');
-    });
+  // Monitor connection pool closure
+  client.on('connectionPoolClosed', () => {
+    console.log('MongoDB connection pool closed');
+  });
 
-    // Monitor topology changes (server discovery, reconnection, etc.)
-    client.on('topologyDescriptionChanged', (event) => {
-        if (event.newDescription.type === 'Unknown') {
-            console.warn('MongoDB topology changed: connection may be lost');
-        }
-    });
-
+  // Monitor topology changes (server discovery, reconnection, etc.)
+  client.on('topologyDescriptionChanged', (event) => {
+    if (event.newDescription.type === 'Unknown') {
+      console.warn('MongoDB topology changed: connection may be lost');
+    }
+  });
 }
 
 export async function getDatabase(): Promise<Db> {
-    if (!database) {
-        database = await connectDatabase();
-    }
+  if (!database) {
+    database = await connectDatabase();
+  }
 
-    return database!;
+  return database!;
 }

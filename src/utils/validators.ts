@@ -22,7 +22,7 @@ export function validateObjectId(
 
 export function validateObjectIdParam(
   paramName: string,
-  label = `${paramName} ID`,
+  label = `${paramName} ID`
 ) {
   return (req: Request, res: Response, next: NextFunction): void => {
     const value = req.params[paramName];

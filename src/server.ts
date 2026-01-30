@@ -15,7 +15,7 @@ async function startServer() {
     await connectDatabase();
 
     initializeRoutes(app);
-    
+
     app.listen(PORT, () => {
       console.log(`Server is running on port ${PORT}`);
     });

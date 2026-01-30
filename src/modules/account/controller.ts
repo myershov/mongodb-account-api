@@ -5,10 +5,7 @@ import { CreateOrUpdateAccountPayload } from './model';
 
 const COLLECTION_NAME = 'accounts';
 
-export async function listAccounts(
-  req: Request,
-  res: Response
-): Promise<void> {
+export async function listAccounts(req: Request, res: Response): Promise<void> {
   try {
     const db = await getDatabase();
     const accounts = await db.collection(COLLECTION_NAME).find({}).toArray();
@@ -19,10 +16,7 @@ export async function listAccounts(
   }
 }
 
-export async function getAccount(
-  req: Request,
-  res: Response
-): Promise<void> {
+export async function getAccount(req: Request, res: Response): Promise<void> {
   try {
     const id = new ObjectId(req.params.id);
 
@@ -114,10 +108,9 @@ export async function updateAccount(
       return;
     }
 
-    await db.collection(COLLECTION_NAME).updateOne(
-      { _id: id },
-      { $set: { ...patch, updatedAt: new Date() } }
-    );
+    await db
+      .collection(COLLECTION_NAME)
+      .updateOne({ _id: id }, { $set: { ...patch, updatedAt: new Date() } });
 
     const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
     res.json(account);

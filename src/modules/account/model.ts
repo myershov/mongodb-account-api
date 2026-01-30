@@ -19,4 +19,6 @@ export const createOrUpdateAccountPayloadSchema = z.object({
   scope: accountScopeEnum,
 });
 
-export type CreateOrUpdateAccountPayload = z.infer<typeof createOrUpdateAccountPayloadSchema>;
+export type CreateOrUpdateAccountPayload = z.infer<
+  typeof createOrUpdateAccountPayloadSchema
+>;
