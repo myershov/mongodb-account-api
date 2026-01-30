@@ -1,0 +1,22 @@
+---
+description: Import alias and path usage rules for app-local and cross-app code.
+alwaysApply: true
+---
+
+## General Rules
+
+- Use import aliases wherever possible to improve readability and maintainability.
+- Prefer app-local aliases when importing files within the same application.
+- Use relative imports (`./`, `../`) only when the import remains within the same folder or an immediately adjacent subfolder.
+
+## Monorepo Rules
+
+- Use `@packages/*` **only** for shared, reusable packages.
+- Use `@apps/<app>/*` **only** when importing code from a different application.
+- Never use `@apps/<app>/*` within the same application.
+  - Instead, use app-local aliases (e.g., `@components`, `@lib`, `@hooks`).
+
+## Prohibited Patterns
+
+- Deep relative imports across multiple directories (e.g., `../../../`).
+- Cross-app imports that bypass the `@apps/<app>/*` alias.
