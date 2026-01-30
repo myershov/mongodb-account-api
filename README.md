@@ -34,6 +34,20 @@ npm run dev
 
 The server will start on `http://localhost:3000` (or the port specified in your `.env.local` file).
 
+### API Documentation
+
+Once the server is running, you can access the interactive Swagger API documentation at:
+
+```
+http://localhost:3000/api-docs
+```
+
+The Swagger UI provides:
+- Interactive API testing
+- Request/response schemas
+- Example payloads
+- All available endpoints
+
 ### Production Mode
 
 1. Build the TypeScript code:
