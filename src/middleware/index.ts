@@ -2,7 +2,7 @@ import express, { Express } from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import morgan from 'morgan';
-import { getEnvRequired } from '../utils/env';
+import { getEnvRequired } from '@utils/env';
 
 export function initializeMiddleware(app: Express): void {
   app.use(helmet());

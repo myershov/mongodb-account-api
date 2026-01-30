@@ -1,9 +1,9 @@
-import './config';
+import '@config';
 
 import express from 'express';
-import { initializeRoutes } from './routes';
-import { connectDatabase } from './database';
-import { initializeMiddleware } from './middleware';
+import { initializeRoutes } from '@routes';
+import { connectDatabase } from '@database';
+import { initializeMiddleware } from '@middleware';
 
 const app = express();
 const PORT = process.env.PORT || 3000;

@@ -1,5 +1,5 @@
 import { MongoClient, Db } from 'mongodb';
-import { getEnv, getEnvRequired } from '../utils/env';
+import { getEnv, getEnvRequired } from '@utils/env';
 
 const MONGODB_URI = getEnvRequired('MONGODB_URI');
 const MONGODB_NAME = getEnv('MONGODB_DB_NAME', 'test');

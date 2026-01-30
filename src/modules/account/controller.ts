@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getDatabase } from '../../database';
+import { getDatabase } from '@database';
 import { ObjectId } from 'mongodb';
 import { CreateOrUpdateAccountPayload } from './model';
 

@@ -7,14 +7,14 @@ import {
   updateAccount,
   deleteAccount,
 } from './controller';
-import { routerOptions } from '../../utils/http';
+import { routerOptions } from '@utils/http';
 import {
   validateCreateAccountBody as validateCreate,
   validatePatchAccountBody as validatePatch,
   validateReplaceAccountBody as validateReplace,
 } from './validators';
 
-import { validateObjectIdParam } from '../../utils/validators';
+import { validateObjectIdParam } from '@utils/validators';
 
 const validateId = validateObjectIdParam('id', 'account ID');
 
