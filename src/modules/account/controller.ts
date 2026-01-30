@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { getDatabase } from '@database';
+import { getCollection } from '@database';
 import { ObjectId } from 'mongodb';
 import { CreateOrUpdateAccountPayload } from './model';
 
@@ -11,8 +11,8 @@ const COLLECTION_NAME = 'accounts';
  */
 export async function listAccounts(req: Request, res: Response): Promise<void> {
   try {
-    const db = await getDatabase();
-    const accounts = await db.collection(COLLECTION_NAME).find({}).toArray();
+    const collection = await getCollection(COLLECTION_NAME);
+    const accounts = await collection.find({}).toArray();
     res.json(accounts);
   } catch (error) {
     console.error('Error fetching accounts:', error);
@@ -28,8 +28,8 @@ export async function getAccount(req: Request, res: Response): Promise<void> {
   try {
     const id = new ObjectId(req.params.id);
 
-    const db = await getDatabase();
-    const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
+    const collection = await getCollection(COLLECTION_NAME);
+    const account = await collection.findOne({ _id: id });
 
     if (!account) {
       res.status(404).json({ error: 'Account not found' });
@@ -54,16 +54,14 @@ export async function createAccount(
   try {
     const payload = req.body as CreateOrUpdateAccountPayload;
 
-    const db = await getDatabase();
     const document = {
       ...payload,
       createdAt: new Date(),
     };
 
-    const result = await db.collection(COLLECTION_NAME).insertOne(document);
-    const account = await db
-      .collection(COLLECTION_NAME)
-      .findOne({ _id: result.insertedId });
+    const collection = await getCollection(COLLECTION_NAME);
+    const result = await collection.insertOne(document);
+    const account = await collection.findOne({ _id: result.insertedId });
 
     res.status(201).json(account);
   } catch (error) {
@@ -85,8 +83,8 @@ export async function replaceAccount(
 
     const payload = req.body as CreateOrUpdateAccountPayload;
 
-    const db = await getDatabase();
-    const existing = await db.collection(COLLECTION_NAME).findOne({ _id: id });
+    const collection = await getCollection(COLLECTION_NAME);
+    const existing = await collection.findOne({ _id: id });
     if (!existing) {
       res.status(404).json({ error: 'Account not found' });
       return;
@@ -98,8 +96,8 @@ export async function replaceAccount(
       updatedAt: new Date(),
     };
 
-    await db.collection(COLLECTION_NAME).replaceOne({ _id: id }, replacement);
-    const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
+    await collection.replaceOne({ _id: id }, replacement);
+    const account = await collection.findOne({ _id: id });
 
     res.json(account);
   } catch (error) {
@@ -121,18 +119,19 @@ export async function updateAccount(
 
     const patch = req.body as Partial<CreateOrUpdateAccountPayload>;
 
-    const db = await getDatabase();
-    const existing = await db.collection(COLLECTION_NAME).findOne({ _id: id });
+    const collection = await getCollection(COLLECTION_NAME);
+    const existing = await collection.findOne({ _id: id });
     if (!existing) {
       res.status(404).json({ error: 'Account not found' });
       return;
     }
 
-    await db
-      .collection(COLLECTION_NAME)
-      .updateOne({ _id: id }, { $set: { ...patch, updatedAt: new Date() } });
+    await collection.updateOne(
+      { _id: id },
+      { $set: { ...patch, updatedAt: new Date() } }
+    );
 
-    const account = await db.collection(COLLECTION_NAME).findOne({ _id: id });
+    const account = await collection.findOne({ _id: id });
     res.json(account);
   } catch (error) {
     console.error('Error updating account:', error);
@@ -151,8 +150,8 @@ export async function deleteAccount(
   try {
     const id = new ObjectId(req.params.id);
 
-    const db = await getDatabase();
-    const result = await db.collection(COLLECTION_NAME).deleteOne({ _id: id });
+    const collection = await getCollection(COLLECTION_NAME);
+    const result = await collection.deleteOne({ _id: id });
 
     if (result.deletedCount === 0) {
       res.status(404).json({ error: 'Account not found' });

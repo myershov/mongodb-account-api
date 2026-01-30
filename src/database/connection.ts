@@ -1,4 +1,4 @@
-import { MongoClient, Db } from 'mongodb';
+import { MongoClient, Db, Collection, Document } from 'mongodb';
 import { getEnv, getEnvRequired } from '@utils/env';
 
 const MONGODB_URI = getEnvRequired('MONGODB_URI');
@@ -123,4 +123,15 @@ export async function getDatabase(): Promise<Db> {
   }
 
   return database!;
+}
+
+/**
+ * @name getCollection
+ * @description Returns a MongoDB collection by name, ensuring the database is connected
+ */
+export async function getCollection<T extends Document>(
+  name: string
+): Promise<Collection<T>> {
+  const database = await getDatabase();
+  return database.collection<T>(name);
 }
